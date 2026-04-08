@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday!</title>
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #000;
+    font-family: 'Arial', sans-serif;
+    color: white;
+  }
+  canvas {
+    display: block;
+  }
+  #message {
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    top: 60%;
+    font-size: 2em;
+    opacity: 0;
+    transition: opacity 3s ease-in-out;
+  }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="message"> I love you so much! Happy 19th Birthday, my BABYYY! YEYYYY 19 na siya, nasa adult stage ka na jdbhfjdhfjd. Btw enjoy your birthday po, hindi man bukas pero enjoy mo siya the other day ah, deserve mo 'yan. Andito lang ako baby ha, nagmamahal sa'yo. Hindi kita iiwanan, kakampi mo ako lagi.</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const colors = ['#ff2d95','#ffb400','#00fff7','#ff006e','#7aff00'];
+const text = "HAPPY BIRTHDAY BABY!";
+const particles = [];
+const sparks = [];
+
+// Hidden canvas to get text coordinates
+const textCanvas = document.createElement('canvas');
+const textCtx = textCanvas.getContext('2d');
+textCanvas.width = canvas.width;
+textCanvas.height = canvas.height;
+textCtx.font = "bold 120px Arial";
+textCtx.textAlign = "center";
+textCtx.textBaseline = "middle";
+textCtx.fillText(text, canvas.width/2, canvas.height/2);
+
+const imageData = textCtx.getImageData(0,0,canvas.width,canvas.height).data;
+for(let y=0; y<canvas.height; y+=6){
+  for(let x=0; x<canvas.width; x+=6){
+    const alpha = imageData[(y*canvas.width + x)*4 + 3];
+    if(alpha > 128){
+      particles.push({
+        x: Math.random()*canvas.width,
+        y: canvas.height + Math.random()*200,
+        tx: x,
+        ty: y,
+        color: colors[Math.floor(Math.random()*colors.length)],
+        size: 2 + Math.random()*2,
+        speed: 0.07 + Math.random()*0.05
+      });
+    }
+  }
+}
+
+function animate(){
+  ctx.fillStyle = 'rgba(0,0,0,0.2)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  particles.forEach((p,i)=>{
+    // Firework movement
+    const dx = p.tx - p.x;
+    const dy = p.ty - p.y;
+    p.x += dx * p.speed;
+    p.y += dy * p.speed;
+
+    // Leave spark trail
+    sparks.push({x: p.x, y: p.y, size: p.size, color: p.color, alpha:1});
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+  });
+
+  sparks.forEach((s,i)=>{
+    s.alpha -= 0.20;
+    if(s.alpha <= 0) sparks.splice(i,1);
+    ctx.globalAlpha = s.alpha;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.size, 0, Math.PI*2);
+    ctx.fillStyle = s.color;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+// Show message after fireworks form
+setTimeout(()=>{
+  document.getElementById('message').style.opacity = 1;
+}, 4000);
+
+window.addEventListener('resize', ()=>{
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
